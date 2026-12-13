@@ -2,6 +2,7 @@
 title: Zbudowałem z Claudem tracker ofert pracy, a dołączyłem do firmy, której ogłoszenie tracker przede mną ukrył
 description: Skoro do software house'u Paweł nie chce, to oferty z software house'u Paweł nie zobaczy. 
 pubDatetime: 2026-08-27T17:40:56Z
+modDatetime: 2026-12-13T21:00:00Z
 tags:
   - AI
   - projekty
@@ -94,51 +95,19 @@ Kudos dla Was, JJIT! Macie lepsze profilowanie ode mnie!
 
 ### Wnioski z budowy trackera.
 
-1. Po pierwsze, praca z narzędziami AI nie zwalnia Cię z myślenia i nie zacznie myśleć za Ciebie. 
+1. Po pierwsze, praca z narzędziami AI nie zwalnia Cię z myślenia i tylko optymalizuje Twój workflow jeśli dokładnie wiesz co chcesz nim osiągnąć. 
 
-   Może trywialne, ale prawdziwe. Wiele mówi się o tym, że AI działa jak pojętny stażysta - ogarnie wszystko, czego będziesz od niego wymagać, ale jakość jego pracy będzie zależała od jakości Twojej komunikacji. W przypadku mojego trackera, ten scenariusz potwierdził się w 100%. Zwyczajnie nie przyszedł mi do głowy niuans rozróżnienia profilu produktu, czy marki od profilu firmy ten produkt budującej. Nie uwzględniłem też w *guardrailsach* weryfikacji wątpliwości ze mną. 
-
-   
+   Może trywialne, ale prawdziwe. Wiele mówi się o tym, że AI działa jak pojętny stażysta - ogarnie wszystko, czego będziesz od niego wymagać, ale jakość jego pracy będzie zależała od jakości Twojej komunikacji. W przypadku mojego trackera, ten scenariusz potwierdził się w 100%. Zwyczajnie nie przyszedł mi do głowy niuans rozróżnienia profilu produktu, czy marki od profilu firmy ten produkt budującej. Nie uwzględniłem też w *guardrailsach* i nie poprosiłem o deketcję nieścisłości albo potencjalnych problemów z poprawnością działania systemu. 
 
 2. Po drugie, kontrola outputu - jego formatu, skali, sposobu prezentacji treści - jest kluczowa w efektywnej pracy z dużymi modelami językowymi. Im szybciej i konkretniej określisz, jakiego efektu z tej współpracy oczekujesz, tym lepiej dla Ciebie. 
 
    Ja już przy drugiej rundzie działania trackera natrafiłem na przytłaczającą ścianę tekstu i kilka dodatkowych dokumentów z jego aktywności, o których wcześniej wspomniałem. Może realnie nigdy o nie nie prosiłem, ale też niewystarczająco dokładnie określiłem czego chcę, a czego absolutnie w ramach tego projektu nie potrzebuję. W efekcie, wyciągnięcie kluczowych znalezisk trackera w danym tygodniu wcale nie było takie proste. Dopiero trzecia iteracja zwróciła zadowalający mnie format. 
 
-Zresztą, o optymalizacji formatu informacji zwrotnej napiszę więcej za jakiś czas, sprzedając trochę informacji z prac nad produktem, który buduję własnymi siłami, w ramach zabawy w vibecoding. 
+Zresztą, o inflacji tworzonej przez AI dokumentacji i pozorach produktywności jakie owa inflacja generuje, napiszę więcej za jakiś czas. Przykładów do analizy mam aż nadto - zarówno z życia zawodowego, jak i z prywatnych inicjatyw. 
 
-### Luźne spostrzeżenia z poszukiwań pracy A.D. 2026
+------
 
-Moja przygoda na rynku pracy nie trwała może zbyt długo, więc nie śmiałbym wyciągać na jej podstawie jakichś daleko idących wniosków. Zresztą, trafiłem na tenże rynek po raz pierwszy od 10 lat. Co ja mogę o nim realnie wiedzieć? Nic! 
+Warto rzucić okiem: 
 
-Ale mam kilka luźnych obserwacji ze swojego udziału w procesach rekrutacyjnych i kilka wniosków do zapisania na przyszłość: 
-
-1. Hurtowe wysyłanie setek CV nie ma sensu, jeśli nie wiesz do jakich firm je wysyłasz i w zasadzie nie chcesz się tego dowiedzieć. 
-
-   Zastanawiałem się, czy nie rozwinąć mojej automatyzacji o dodatkowy krok - wysyłkę moich aplikacji do odpowiadających mi firm. Stwierdziłem jednak, że to o krok za daleko i sam wybiorę, gdzie chcę aplikować. Doszedłem też do wniosku, że zakres pracy do wykonania będzie niewspółmierny do efektu, jaki chcę osiągnąć. Nie zależało mi przecież na masowej wysyłce CV, a na wyszukaniu ofert, którymi będę realnie zainteresowany. 
-
-   Tymczasem, każdy z trzech procesów w których brałem aktywny udział zaczynał się od screeningu, podczas którego rekruter upewniał się, że mam podstawową wiedzę o firmie, do której aplikowałem i faktycznie interesuję się podjęciem pracy w roli, na którą trwa rekrutacja. Gdy raz zapytałem nawet, z czego wynika ta weryfikacja, usłyszałem, że coraz częściej kandydaci nieumiejętnie korzystają z uproszczonych sposobów aplikowania (przez Linkedin czy JJIT) i wysyłają setki zgłoszeń - bez szczególnej analizy, gdzie te zgłosznia trafiają. 
-
-   Screening odsiewa takich gagatków w pierwszej kolejności. A ja stałbym się zapewne takim gagatkiem, gdybym dobudował do trackera mechanizm automatycznego aplikowania.  
-
-2. Linkedin to rak, z którego jednak trudno zrezygnować, jeśli rozglądasz się za nową pracą. 
-
-   Zamierzam napisać osobny post na temat Linkedina i swoich obserwacji i doświadczeń z nim związanych. Wrzucę do niego link, gdy już będzie gotowy. 
-
-3. ATSy są bezlitosne. 
-
-   Kilka odrzuconych zgłoszeń to był ewidentny automat. Dostałem po prostu generyczną odpowiedź z podziękowaniami za udział w procesie i informacją, że nie zaproszą mnie na kolejny etap. Może to kwestia konkretnych keywordów (albo ich braku) w CV, może wieku, może profilu doświadczenia. Trudno powiedzieć. 
-   A może też automatyzacja analizy zgłoszeń ma coś wspólnego z punktem pierwszym mojej wyliczanki - łatwością wysyłania aplikacji. Działy HR mogą być dosłownie zasypane setkami, jeśli nie tysiącami CV na każdą z opublikowanych ofert i muszą posiłkować się automatami, by jakoś nimi zarządzić.  
-   
-4. Poznanie organizacji to jedno; przygotowanie się do procesu, to zupełnie coś innego. 
-
-   Na pierwszą rozmowę w sprawie pracy (z rekomendacji, nie z własnych poszukiwań) poszedłem na początku czerwca, chwilę po zakończeniu współpracy z poprzednią firmą. Wiedziałem świetnie, do jakiej organizacji uderzam, ale nie byłem gotowy, by dobrze się zaprezentować. Nie wiedziałem, jakich pytań mogę się spodziewać, więc nie miałem pojęcia, czy i jak na nie odpowiem. Wiem, jakie pytania sam bym zadawał, ale przecież tym razem to nie ja rekrutowałem, a byłem rekrutowany. 
-   W każdym razie, to było dość brutalne doświadczenie. Może nie wypadłem jakoś fatalnie, ale zwyczajnie czułem, że momentami bełkoczę.
-
-   Oczywiście, nie dostałem tamtej roboty. I słusznie, nie powinienem jej dostać. Nauka nie poszła jednak w las. Na kolejne rozmowy byłem już przygotowany.  
-
-   ------
-
-   Warto rzucić okiem: 
-
-   - https://cavuno.com/blog/ats-platforms-public-job-posting-apis
+- https://cavuno.com/blog/ats-platforms-public-job-posting-apis
 
