@@ -5,7 +5,6 @@ pubDatetime: 2026-11-15T20:13:36Z
 tags:
   - mniej szumu
   - cyfrowy minimalizm
-featured: true
 ---
 
 ![Czarno-biały border collie leży obok otwartego notatnika zapisanego odręcznymi notatkami i bazgrołami, na stronie spoczywa długopis.](../../assets/images/semi-skuteczna-walka-z-pozeraczami-czasu-violet.png)
