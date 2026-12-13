@@ -1,7 +1,14 @@
 ---
 title: Wróciłem na rynek pracy po 10 latach. Oto 4 obserwacje z mojej krótkiej przygody na nim.
+description: Po 10 latach wróciłem na rynek pracy. Cztery obserwacje o hurtowej wysyłce CV, bezlitosnych ATS-ach, Linkedinie i poznawaniu własnych oczekiwań.
 pubDatetime: 2026-12-13T21:40:56Z
+tags:
+  - praca
+  - rekrutacja
+featured: true
 ---
+
+![Papierowe CV przechodzące przez maszynę skanującą, spod której wysypuje się stos odrzuconych życiorysów](../../assets/images/wrocilem-na-rynek-pracy-blue.png)
 
 **Na pierwszą poważną rozmowę rekrutacyjną od lat poszedłem z przekonaniem, że wiem wszystko o firmie, do której się wybieram. Nie dostałem tamtej roboty... i słusznie. Myślę, że mogłem straszliwie bełkotać.** 
 
