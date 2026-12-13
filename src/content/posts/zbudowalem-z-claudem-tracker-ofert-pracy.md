@@ -2,7 +2,6 @@
 title: Zbudowałem z Claudem tracker ofert pracy, a dołączyłem do firmy, której ogłoszenie tracker przede mną ukrył
 description: Skoro do software house'u Paweł nie chce, to oferty z software house'u Paweł nie zobaczy. 
 pubDatetime: 2026-08-27T17:40:56Z
-modDatetime: 2026-12-13T21:00:00Z
 tags:
   - AI
   - projekty
