@@ -65,7 +65,7 @@ W każdym razie, to było dość brutalne doświadczenie. Może nie zrobiłem z 
 
 ___________
 
-Trochę więcej o ATS'ach:
+Trochę więcej o ATS-ach:
 
 - https://capd.mit.edu/resources/make-your-resume-ats-friendly/
 - https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse 
