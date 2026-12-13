@@ -35,6 +35,13 @@
       "publishedAt": "2026-11-15T23:33:27+01:00",
       "commit": "b831c6eb8fd9efd8d51c5c84c031df33e3978a0d",
       "imageBackground": "pale violet"
+    },
+    {
+      "slug": "wrocilem-na-rynek-pracy",
+      "path": "src/content/posts/wrocilem-na-rynek-pracy.md",
+      "publishedAt": "2026-12-14T00:05:10+01:00",
+      "commit": "7e7c351231e871a3233f0e71153e23acadf62768",
+      "imageBackground": "pale blue"
     }
   ],
   "misses": [
