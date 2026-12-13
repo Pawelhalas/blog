@@ -4,7 +4,7 @@ description: Po 10 latach wróciłem na rynek pracy. Cztery obserwacje o hurtowe
 pubDatetime: 2026-12-13T21:40:56Z
 tags:
   - praca
-  - rekrutacja
+  - AI
 featured: true
 ---
 
