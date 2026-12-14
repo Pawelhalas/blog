@@ -51,10 +51,17 @@ const HOLD_MINUTES = Number(process.env.HOLD_MINUTES || 60);
  * run. The workflow sets a real budget; a local run gets zero so it still
  * answers immediately.
  *
+ * A dry run gets zero too, whatever the workflow passes. Its entire value is a
+ * fast answer about what WOULD happen, and the environment default could not
+ * give it that: the workflow hands every dispatch WAIT_MINUTES=75, dry or not,
+ * so `-f dry_run=true` against a post inside its hold window would sit for the
+ * rest of that window before printing a verdict it already knew. The wait
+ * exists to publish a post on time, and a dry run publishes nothing.
+ *
  * Must stay below the job's `timeout-minutes`, or the wait ends as a red run
  * rather than a published post.
  */
-const WAIT_MINUTES = Number(process.env.WAIT_MINUTES || 0);
+const WAIT_MINUTES = DRY_RUN ? 0 : Number(process.env.WAIT_MINUTES || 0);
 /**
  * How often to re-ask while a required check is still running. A check has no
  * announced finishing time, so this one cannot be slept through precisely.
