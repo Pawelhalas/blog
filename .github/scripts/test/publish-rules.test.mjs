@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   addedPost,
   disallowedPaths,
+  nextWakeup,
   shouldMerge,
 } from "../lib/publish-rules.mjs";
 
@@ -310,6 +311,237 @@ describe("disallowedPaths", () => {
       ]),
       ["src/content/posts-evil/a.md", "src/assets/imagesx/b.png"]
     );
+  });
+});
+
+/**
+ * `readyAt` and `awaitingChecks` are what let a run wait instead of handing the
+ * post back to a cron that fires 8.6 to 17.5 hours later. They are the only part of
+ * the decision a caller is allowed to act on without re-asking, so what they
+ * mean has to be pinned down: a WRONG readyAt publishes a post early, and a
+ * `hold` mistaken for a delay publishes one that asked not to be.
+ */
+describe("when a refusal will stop refusing", () => {
+  test("the hold window names the moment it ends", () => {
+    const result = shouldMerge(
+      ready({
+        openedAt: "2026-09-10T09:00:00Z",
+        now: "2026-09-10T09:15:00Z",
+        holdMinutes: 60,
+      })
+    );
+    assert.equal(result.merge, false);
+    assert.equal(result.readyAt, "2026-09-10T10:00:00.000Z");
+    assert.equal(result.awaitingChecks, false);
+  });
+
+  test("a future pubDatetime names the moment it arrives", () => {
+    const result = shouldMerge(
+      ready({
+        pubDatetime: "2026-09-20T09:00:00Z",
+        now: "2026-09-10T11:00:00Z",
+      })
+    );
+    assert.equal(result.merge, false);
+    assert.equal(result.readyAt, "2026-09-20T09:00:00.000Z");
+  });
+
+  test("the schedule is named before the hold window, because it is later", () => {
+    // Both gates refuse. The caller sleeps to whichever it is told, wakes, and
+    // asks again — at which point the hold window names itself. Chaining them
+    // one at a time is why readyAt never has to describe more than one gate.
+    const result = shouldMerge(
+      ready({
+        pubDatetime: "2026-09-10T12:00:00Z",
+        openedAt: "2026-09-10T11:30:00Z",
+        now: "2026-09-10T11:35:00Z",
+        holdMinutes: 60,
+      })
+    );
+    assert.equal(result.readyAt, "2026-09-10T12:00:00.000Z");
+
+    const next = shouldMerge(
+      ready({
+        pubDatetime: "2026-09-10T12:00:00Z",
+        openedAt: "2026-09-10T11:30:00Z",
+        now: "2026-09-10T12:00:00Z",
+        holdMinutes: 60,
+      })
+    );
+    assert.equal(next.merge, false);
+    assert.equal(next.readyAt, "2026-09-10T12:30:00.000Z");
+  });
+
+  test("a running check has no moment, only awaitingChecks", () => {
+    const result = shouldMerge(
+      ready({
+        checks: [{ name: "Code standards & build", conclusion: "SUCCESS" }],
+      })
+    );
+    assert.equal(result.merge, false);
+    assert.equal(result.readyAt, null);
+    assert.equal(result.awaitingChecks, true);
+  });
+
+  test("a held pull request is neither — it must not be waited out", () => {
+    // The one that would be a real bug. `hold` is Pawel saying no, not the
+    // system saying not yet, so a caller must find nothing here to wait for.
+    const result = shouldMerge(
+      ready({ labels: ["automated-release", "hold"] })
+    );
+    assert.equal(result.merge, false);
+    assert.equal(result.readyAt, null);
+    assert.equal(result.awaitingChecks, false);
+  });
+
+  test("a blocked pull request is neither — waiting cannot fix it", () => {
+    const result = shouldMerge(
+      ready({
+        changedPaths: [
+          "src/content/posts/a.md",
+          ".github/workflows/publish.yml",
+        ],
+      })
+    );
+    assert.equal(result.blocking, true);
+    assert.equal(result.readyAt, null);
+    assert.equal(result.awaitingChecks, false);
+  });
+
+  test("a clear verdict names no moment", () => {
+    const result = shouldMerge(ready());
+    assert.equal(result.merge, true);
+    assert.equal(result.readyAt, null);
+    assert.equal(result.awaitingChecks, false);
+  });
+});
+
+/**
+ * Whether a run sleeps and for how long. This is the half of the latency fix
+ * that is not a trigger: the cron arrives hours late, so a run that
+ * learns a post is due in 40 minutes has to stay up for those 40 minutes
+ * instead of handing it back to the schedule.
+ */
+describe("nextWakeup", () => {
+  const T = ms => new Date(ms).toISOString();
+  const now = Date.parse("2026-12-13T22:00:00Z");
+  const clock = (overrides = {}) => ({
+    now,
+    deadline: now + 75 * 60 * 1000,
+    pollMs: 2 * 60 * 1000,
+    ...overrides,
+  });
+
+  const holding = readyAt => ({
+    merge: false,
+    blocking: false,
+    readyAt,
+    awaitingChecks: false,
+  });
+  const checking = {
+    merge: false,
+    blocking: false,
+    readyAt: null,
+    awaitingChecks: true,
+  };
+  const held = {
+    merge: false,
+    blocking: false,
+    readyAt: null,
+    awaitingChecks: false,
+  };
+
+  test("nothing open, nothing to wait for", () => {
+    assert.equal(nextWakeup([], clock()), null);
+  });
+
+  test("sleeps to the moment a hold window ends", () => {
+    const at = now + 40 * 60 * 1000;
+    assert.equal(nextWakeup([holding(T(at))], clock()), at);
+  });
+
+  test("the real bug: 23:27 would have waited until midday", () => {
+    // 2026-12-13. The pull request opened at 22:27Z, release.yml finished a
+    // minute later and the hold window cleared at 23:27Z — after which the next
+    // scheduled run did not arrive for most of a day. A workflow_run trigger
+    // starts the run at 22:28 and the budget has to reach 59 minutes forward
+    // from there, which is the whole reason WAIT_MINUTES is 75 and not 30.
+    const started = Date.parse("2026-12-13T22:28:00Z");
+    const due = Date.parse("2026-12-13T23:27:00Z");
+    assert.equal(
+      nextWakeup([holding(T(due))], {
+        now: started,
+        deadline: started + 75 * 60 * 1000,
+        pollMs: 2 * 60 * 1000,
+      }),
+      due
+    );
+  });
+
+  test("wakes for the soonest of several", () => {
+    const soon = now + 10 * 60 * 1000;
+    const later = now + 50 * 60 * 1000;
+    assert.equal(
+      nextWakeup([holding(T(later)), holding(T(soon))], clock()),
+      soon
+    );
+  });
+
+  test("will not outlive its budget for something due after it", () => {
+    // A post dated next week. Holding a runner for days to save a cron tick is
+    // the trade this deliberately refuses.
+    const nextWeek = now + 7 * 24 * 60 * 60 * 1000;
+    assert.equal(nextWakeup([holding(T(nextWeek))], clock()), null);
+  });
+
+  test("a post due beyond the budget does not stop one due inside it", () => {
+    const soon = now + 20 * 60 * 1000;
+    const nextWeek = now + 7 * 24 * 60 * 60 * 1000;
+    assert.equal(
+      nextWakeup([holding(T(nextWeek)), holding(T(soon))], clock()),
+      soon
+    );
+  });
+
+  test("polls while a required check is still running", () => {
+    assert.equal(nextWakeup([checking], clock()), now + 2 * 60 * 1000);
+  });
+
+  test("a held pull request is never waited out", () => {
+    // The gate that must not be mistaken for a delay. `hold` is a decision.
+    assert.equal(nextWakeup([held], clock()), null);
+  });
+
+  test("a blocking verdict is not waited out either", () => {
+    const blocked = { ...holding(T(now + 5 * 60 * 1000)), blocking: true };
+    assert.equal(nextWakeup([blocked], clock()), null);
+  });
+
+  test("a mergeable verdict is not waited out", () => {
+    const go = {
+      merge: true,
+      blocking: false,
+      readyAt: null,
+      awaitingChecks: false,
+    };
+    assert.equal(nextWakeup([go], clock()), null);
+  });
+
+  test("a moment that has just passed still costs five seconds", () => {
+    // Otherwise a readyAt in the past spins the loop against the API. The run
+    // re-asks almost immediately, but not instantly.
+    assert.equal(nextWakeup([holding(T(now - 60_000))], clock()), now + 5000);
+  });
+
+  test("a zero budget decides once and exits, as a local run should", () => {
+    assert.equal(
+      nextWakeup([holding(T(now + 60_000))], clock({ deadline: now })),
+      null
+    );
+  });
+
+  test("an unparseable readyAt is ignored rather than slept on forever", () => {
+    assert.equal(nextWakeup([holding("not a date")], clock()), null);
   });
 });
 

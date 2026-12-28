@@ -26,6 +26,21 @@ on:
     # calendar days, never in hours - but nothing here may assume the nag
     # arrives in the morning, because most days it does not.
     #
+    # Re-measured 2-13 December 2026: gaps of 22.6 to 30.9 hours, lateness up
+    # to 15.8 hours, and one UTC day (the 10th) with no run at all. Worse than
+    # August, and still survivable for the same reason - a skipped day shifts a
+    # nag or a logged miss by a day, and the next run recomputes the whole
+    # answer from git history. Anything over GAP_ALARM_HOURS (48) in
+    # cadence.mjs says so in the open.
+    #
+    # NOT the same problem publish.yml has. That one had a deadline measured in
+    # minutes - a hold window ending - so hours of cron lateness made posts
+    # late, and it was fixed with a workflow_run trigger and an in-run wait.
+    # There is no equivalent here: the nag has no minute, no event announces
+    # that a fortnight has passed, and a quiet repository is exactly the state
+    # this exists to interrupt. So the cron stays, and the tolerance is the
+    # design rather than an oversight.
+    #
     # :17 rather than :00 because GitHub's docs name the top of every hour as a
     # high-load window. On this evidence it buys less than hoped.
     - cron: "17 7 * * *"

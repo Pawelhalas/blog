@@ -8,15 +8,50 @@ name: Publish
 # Polling gives both, because the hold window and the schedule are the same
 # mechanism.
 #
-# Scheduled runs are delayed under load and can be dropped entirely (see the
-# note at the top of cadence.yml). That is tolerable here: a missed run means a
-# post publishes at the next one, half an hour later. Nothing is lost, because
-# the pull request stays open and the decision is recomputed from scratch every
-# time.
+# MEASURED, 14 December 2026: the cron below asks for every thirty minutes. The
+# last twelve `schedule` runs were 8.6 to 17.5 HOURS apart, median 14.1 — about
+# 28x the interval requested. (Count only `--event=schedule` when re-measuring:
+# a plain `gh run list` mixes in the hand dispatches and flatters the gap.)
+# GitHub deprioritises `schedule` on a repository this quiet and drops the rest
+# under load, and a tighter cron does not help — it is the same queue.
+#
+# The comment that used to sit here said a missed run costs half an hour. It
+# costs most of a day: on 2026-12-13 a post came due at 23:27Z and would have
+# sat until the following midday. It only went out because the workflow was
+# dispatched by hand.
+#
+# Nothing about the DECISION was wrong — every gate in lib/publish-rules.mjs
+# still held, and recomputing from scratch means a late run is a safe run. It is
+# only ever a latency bug. Two things fix the latency:
+#
+#   workflow_run    release.yml finishing is a real event, not a scheduled one,
+#                   so it is not throttled. It fires within a minute of the
+#                   pull request being opened — which is the start of the hold
+#                   window, not the end of it, so on its own it is too early.
+#   WAIT_MINUTES    which is why the run then waits. publish.mjs sleeps until
+#                   the hold window ends (or the pubDatetime arrives) and asks
+#                   every gate again, against freshly fetched pull requests.
+#
+# Together those cover the case that actually happens: prepare a post, it
+# publishes itself about an hour later, to the minute, with no cron involved.
+#
+# The schedule stays as the backstop for everything the wait will not sit out —
+# a post dated next week, a check that hangs, a run that dies. Late is still
+# correct here; the pull request stays open and nothing is lost.
+#
+# Triggers decide only WHEN to recompute, never WHAT to merge. publish.mjs does
+# not read the event payload at all, so a workflow_run is worth exactly one cron
+# tick and no more. That matters on a public repository where this merges
+# unattended. Nor does it widen who can start it: release.yml runs only on a
+# push to release/**, which needs write access, and a fork's pull request cannot
+# trigger either workflow.
 
 on:
   schedule:
     - cron: "*/30 * * * *"
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,6 +60,10 @@ on:
         default: true
       hold_minutes:
         description: "Override the hold window for this run (minutes)"
+        type: string
+        required: false
+      wait_minutes:
+        description: "Override how long this run may wait for something nearly due"
         type: string
         required: false
 
@@ -47,12 +86,29 @@ env:
   # commit subject stops it indefinitely. Nothing requires Pawel to use the
   # window — only that he could.
   HOLD_MINUTES: "60"
+  # Long enough to sit out a whole hold window from a cold start. The
+  # workflow_run trigger fires within a minute of the pull request opening, so
+  # ~60 minutes of the window remain; the spare quarter of an hour absorbs
+  # checks finishing late and a pubDatetime that lands just after the window.
+  #
+  # Must stay below the job's timeout-minutes, or a post that was about to
+  # publish ends the run red instead.
+  WAIT_MINUTES: "75"
 
 jobs:
   publish:
     name: Publish what is due
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # WAIT_MINUTES plus setup plus room to merge. The job spends most of a long
+    # run asleep, which on a public repository is free.
+    timeout-minutes: 95
+    # A failed or cancelled release prepared nothing, so there is nothing new to
+    # consider. Skipped is the pipeline's own "Prepare ..." commit being guarded
+    # out, which is the second run of every release and equally uninteresting.
+    # The schedule and workflow_dispatch pass this unconditionally.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: "☁️ Checkout repository"
@@ -85,3 +141,4 @@ jobs:
           # be collapsed for a rehearsal without waiting an hour to watch the
           # last step work.
           HOLD_MINUTES: ${{ inputs.hold_minutes || env.HOLD_MINUTES }}
+          WAIT_MINUTES: ${{ inputs.wait_minutes || env.WAIT_MINUTES }}

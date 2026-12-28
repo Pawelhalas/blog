@@ -68,7 +68,9 @@ function queuedReleases() {
  *
  * Measured 25-31 August, GitHub's cron fired every single day but between 0.7
  * and 12.1 hours after the 07:17 it was asked for, with gaps between runs of
- * 17.7 to 34.3 hours. Reliable in occurrence, unreliable in timing.
+ * 17.7 to 34.3 hours. Re-measured 2-13 December 2026: gaps of 22.6 to 30.9
+ * hours, up to 15.8 hours late, and one UTC day skipped outright. Drifting the
+ * wrong way, still under the 48-hour alarm below.
  *
  * The cadence logic is unaffected, because the boundary is computed in UTC
  * calendar days rather than hours - but a gap well outside that range means
